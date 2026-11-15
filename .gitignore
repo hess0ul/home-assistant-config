@@ -1,0 +1,20 @@
+# Never commit secrets or runtime state
+secrets.yaml
+*.secret.yaml
+.storage/
+.cloud/
+.uuid
+known_devices.yaml
+ip_bans.yaml
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.log.*
+backups/
+*.tar
+deps/
+tts/
+__pycache__/
+.esphome/
+esphome/secrets.yaml
