@@ -1,0 +1,17 @@
+# Extrait de configuration.yaml : mesures des radars exclues de l'historique.
+recorder:
+  exclude:
+    entity_globs:
+      - sensor.*_target_*_x
+      - sensor.*_target_*_y
+      - sensor.fp2_*_targets
+      - sensor.fp2_*_nearest_target_distance
+      - sensor.fp2_*_radar_debug
+      - sensor.rmm_*_master
+      # Radars ESPHome (WC, couloir, SdB), 2026-12-07 : positions du LD2450 et mesures de calibrage des LD2410
+      - sensor.radar_couloir_cible_*
+      - sensor.*_porte_*_energie_*
+      - sensor.*_energie_mouvement
+      - sensor.*_energie_immobile
+      - sensor.*_distance_mouvement
+      - sensor.*_distance_immobile

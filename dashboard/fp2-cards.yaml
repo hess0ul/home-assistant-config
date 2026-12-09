@@ -1,0 +1,9 @@
+# Cartes des deux FP2 (custom:aqara-fp2-card, fournie par le firmware ESPHome des FP2, non exportee ici).
+- type: custom:aqara-fp2-card
+  entity_prefix: sensor.fp2_salon
+  title: Radar salon
+  flip_x: true
+- type: custom:aqara-fp2-card
+  entity_prefix: sensor.fp2_cuisine
+  title: Radar cuisine
+  flip_x: true

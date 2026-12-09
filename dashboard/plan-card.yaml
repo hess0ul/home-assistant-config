@@ -1,0 +1,246 @@
+# Carte du plan (custom:maison-plan-card, voir maison-plan-card.js) : vue Maison puis vue Calibrage.
+# Repere du plan en metres : x vers la droite, y vers le bas.
+- type: custom:maison-plan-card
+  title: Appartement
+  persons: [person.habitant_1, person.habitant_2]
+  rooms:
+  - id: salon
+    name: Salon
+    label: [2.99, 2.62]
+    lights: [light.h60a6_salon]
+    bulb: [2.99, 2.07]
+    shape: [[0.8575, 0], [6.4, 0], [6.4, 4.6], [0, 4.6], [0, 0.6625], [0.8575, 0.6625]]
+  - id: cuisine
+    name: Cuisine
+    shape: [[6.4, 0], [9.15, 0], [9.15, 2.475], [6.4, 2.475]]
+    label: [7.79, 1.71]
+    lights: [light.a19_cuisine]
+    bulb: [7.79, 1.16]
+  - id: couloir
+    name: Couloir
+    label: [10.57, 1.85]
+    lights: [light.plafonnier_couloir]
+    bulb: [10.59, 2.3]
+    presence: [binary_sensor.radar_couloir_presence]
+    shape: [[6.4, 2.475], [9.15, 2.475], [9.15, 1.885], [9.885, 1.885], [9.885, 0], [11.22, 0], [11.22, 3.085],
+      [10.005, 3.085], [10.005, 3.425], [6.4, 3.425]]
+  - id: wc
+    name: WC
+    shape: [[11.22, 0], [13.505, 0], [13.505, 0.935], [11.22, 0.935]]
+    label: [12.55, 0.59]
+    presence: [binary_sensor.radar_wc_presence]
+    lights: [light.a19_wc]
+    bulb: [12.08, 0.47]
+  - id: sdb
+    name: SdB
+    shape: [[11.22, 0.935], [13.505, 0.935], [13.505, 3.085], [11.22, 3.085]]
+    label: [12.3, 2.35]
+    presence: [binary_sensor.presence_salle_de_bain_presence]
+    lights: [light.a19_salle_de_bain]
+    bulb: [12.3, 1.8]
+  - id: chambre_1
+    name: Ch. 1
+    shape: [[6.4, 3.425], [10.005, 3.425], [10.005, 5.95], [6.4, 5.95]]
+    label: [8.2, 5.16]
+    lights: [light.a19_chambre_1]
+    bulb: [8.2, 4.61]
+  - id: chambre_2
+    name: Ch. 2
+    shape: [[10.005, 3.085], [13.505, 3.085], [13.505, 5.95], [10.005, 5.95]]
+    label: [11.78, 5]
+    lights: [light.a19_chambre_2]
+    bulb: [11.78, 4.45]
+  - id: balcon
+    name: Balcon
+    outdoor: true
+    shape: [[0.3, 4.6], [5.5, 4.6], [5.5, 6], [0.3, 6]]
+    label: [2.9, 5.32]
+    info: [sensor.snzb02_balcon_temperature, sensor.snzb02_balcon_humidity]
+  walls:
+  - [[10.12, 0], [0.8575, 0], [0.8575, 0.6625], [0, 0.6625], [0, 4.6], [6.4, 4.6], [6.4, 5.95], [13.505, 5.95],
+    [13.505, 0], [10.95, 0]]
+  - [[7.8, 2.475], [9.15, 2.475], [9.15, 0]]
+  - [[9.15, 1.885], [9.885, 1.885]]
+  - [[11.22, 0], [11.22, 0.12]]
+  - [[11.22, 0.82], [11.22, 1.07]]
+  - [[11.22, 1.77], [11.22, 3.085]]
+  - [[11.22, 0.935], [13.505, 0.935]]
+  - [[10.005, 3.085], [10.18, 3.085]]
+  - [[11.01, 3.085], [13.505, 3.085]]
+  - [[6.4, 3.425], [8.07, 3.425]]
+  - [[8.9, 3.425], [10.005, 3.425]]
+  - [[10.005, 3.085], [10.005, 5.95]]
+  - [[6.4, 3.425], [6.4, 4.6]]
+  dividers:
+  - [[6.4, 0], [6.4, 3.425]]
+  - [[6.4, 2.475], [7.8, 2.475]]
+  closets:
+  - [[9.15, 0], [9.885, 0], [9.885, 1.885], [9.15, 1.885]]
+  radars:
+  - prefix: fp2_salon
+    name: Radar salon (FP2)
+    pos: [0.19, 0.95]
+    heading: 8.2
+    flip_x: true
+    scale: 0.98
+    scale_lateral: 1
+    range: 7
+  - prefix: fp2_cuisine
+    name: Radar cuisine (FP2)
+    pos: [8.87, 1.665]
+    heading: 181.4
+    flip_x: true
+    scale: 1.02
+    scale_lateral: 0.92
+    range: 7
+  - prefix: radar_couloir
+    name: Radar couloir (LD2450)
+    pos: [10.56, 0.09]
+    heading: 90
+    presence: binary_sensor.radar_couloir_presence
+    max_targets: 3
+    range: 6
+    target_x: sensor.radar_couloir_cible_{i}_x
+    target_y: sensor.radar_couloir_cible_{i}_y
+  nodes:
+  - name: N1 couloir (LD2450)
+    pos: [11.12, 2.95]
+  - name: Radar WC (LD2410C)
+    pos: [11.33, 0.1]
+    entity: binary_sensor.radar_wc_presence
+    distance: sensor.radar_wc_distance
+    heading: 12
+    max: 2
+  - name: Capteur salle de bain (LD2410)
+    pos: [11.3, 1.9]
+    entity: binary_sensor.presence_salle_de_bain_presence
+    distance: sensor.presence_salle_de_bain_distance
+    heading: 0
+    max: 2.1
+  - name: N4 ch. 2
+    pos: [13.39, 3.2]
+  - name: N5 ch. 1
+    pos: [9.9, 3.53]
+- type: custom:maison-plan-card
+  title: Calibrage
+  persons: []
+  rooms:
+  - id: salon
+    name: Salon
+    label: [2.99, 2.62]
+    lights: [light.h60a6_salon]
+    bulb: [2.99, 2.07]
+    shape: [[0.8575, 0], [6.4, 0], [6.4, 4.6], [0, 4.6], [0, 0.6625], [0.8575, 0.6625]]
+  - id: cuisine
+    name: Cuisine
+    shape: [[6.4, 0], [9.15, 0], [9.15, 2.475], [6.4, 2.475]]
+    label: [7.79, 1.71]
+    lights: [light.a19_cuisine]
+    bulb: [7.79, 1.16]
+  - id: couloir
+    name: Couloir
+    label: [10.57, 1.85]
+    lights: [light.plafonnier_couloir]
+    bulb: [10.59, 2.3]
+    presence: [binary_sensor.radar_couloir_presence]
+    shape: [[6.4, 2.475], [9.15, 2.475], [9.15, 1.885], [9.885, 1.885], [9.885, 0], [11.22, 0], [11.22, 3.085],
+      [10.005, 3.085], [10.005, 3.425], [6.4, 3.425]]
+  - id: wc
+    name: WC
+    shape: [[11.22, 0], [13.505, 0], [13.505, 0.935], [11.22, 0.935]]
+    label: [12.55, 0.59]
+    presence: [binary_sensor.radar_wc_presence]
+    lights: [light.a19_wc]
+    bulb: [12.08, 0.47]
+  - id: sdb
+    name: SdB
+    shape: [[11.22, 0.935], [13.505, 0.935], [13.505, 3.085], [11.22, 3.085]]
+    label: [12.3, 2.35]
+    presence: [binary_sensor.presence_salle_de_bain_presence]
+    lights: [light.a19_salle_de_bain]
+    bulb: [12.3, 1.8]
+  - id: chambre_1
+    name: Ch. 1
+    shape: [[6.4, 3.425], [10.005, 3.425], [10.005, 5.95], [6.4, 5.95]]
+    label: [8.2, 5.16]
+    lights: [light.a19_chambre_1]
+    bulb: [8.2, 4.61]
+  - id: chambre_2
+    name: Ch. 2
+    shape: [[10.005, 3.085], [13.505, 3.085], [13.505, 5.95], [10.005, 5.95]]
+    label: [11.78, 5]
+    lights: [light.a19_chambre_2]
+    bulb: [11.78, 4.45]
+  - id: balcon
+    name: Balcon
+    outdoor: true
+    shape: [[0.3, 4.6], [5.5, 4.6], [5.5, 6], [0.3, 6]]
+    label: [2.9, 5.32]
+    info: [sensor.snzb02_balcon_temperature, sensor.snzb02_balcon_humidity]
+  walls:
+  - [[10.12, 0], [0.8575, 0], [0.8575, 0.6625], [0, 0.6625], [0, 4.6], [6.4, 4.6], [6.4, 5.95], [13.505, 5.95],
+    [13.505, 0], [10.95, 0]]
+  - [[7.8, 2.475], [9.15, 2.475], [9.15, 0]]
+  - [[9.15, 1.885], [9.885, 1.885]]
+  - [[11.22, 0], [11.22, 0.12]]
+  - [[11.22, 0.82], [11.22, 1.07]]
+  - [[11.22, 1.77], [11.22, 3.085]]
+  - [[11.22, 0.935], [13.505, 0.935]]
+  - [[10.005, 3.085], [10.18, 3.085]]
+  - [[11.01, 3.085], [13.505, 3.085]]
+  - [[6.4, 3.425], [8.07, 3.425]]
+  - [[8.9, 3.425], [10.005, 3.425]]
+  - [[10.005, 3.085], [10.005, 5.95]]
+  - [[6.4, 3.425], [6.4, 4.6]]
+  dividers:
+  - [[6.4, 0], [6.4, 3.425]]
+  - [[6.4, 2.475], [7.8, 2.475]]
+  closets:
+  - [[9.15, 0], [9.885, 0], [9.885, 1.885], [9.15, 1.885]]
+  radars:
+  - prefix: fp2_salon
+    name: Radar salon (FP2)
+    pos: [0.19, 0.95]
+    heading: 8.2
+    flip_x: true
+    scale: 0.98
+    scale_lateral: 1
+    range: 7
+  - prefix: fp2_cuisine
+    name: Radar cuisine (FP2)
+    pos: [8.87, 1.665]
+    heading: 181.4
+    flip_x: true
+    scale: 1.02
+    scale_lateral: 0.92
+    range: 7
+  - prefix: radar_couloir
+    name: Radar couloir (LD2450)
+    pos: [10.56, 0.09]
+    heading: 90
+    presence: binary_sensor.radar_couloir_presence
+    max_targets: 3
+    range: 6
+    target_x: sensor.radar_couloir_cible_{i}_x
+    target_y: sensor.radar_couloir_cible_{i}_y
+  nodes:
+  - name: N1 couloir (LD2450)
+    pos: [11.12, 2.95]
+  - name: Radar WC (LD2410C)
+    pos: [11.33, 0.1]
+    entity: binary_sensor.radar_wc_presence
+    distance: sensor.radar_wc_distance
+    heading: 12
+    max: 2
+  - name: Capteur salle de bain (LD2410)
+    pos: [11.3, 1.9]
+    entity: binary_sensor.presence_salle_de_bain_presence
+    distance: sensor.presence_salle_de_bain_distance
+    heading: 0
+    max: 2.1
+  - name: N4 ch. 2
+    pos: [13.39, 3.2]
+  - name: N5 ch. 1
+    pos: [9.9, 3.53]
+  show_fov: true
+  keep_outside: true

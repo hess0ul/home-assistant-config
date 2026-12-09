@@ -1,0 +1,737 @@
+# Automatisations de presence et d'eclairage, extraites de automations.yaml (Home Assistant).
+# Les automatisations sans rapport (notifications, serrure) ne sont pas exportees.
+- id: cuisine_lumiere_presence
+  alias: Cuisine - lumiere de presence
+  description: Eclairage par presence (zones FP2).
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.radar_cuisine_zone_cuisine_presence
+    to: 'on'
+    id: arrivee
+  - trigger: state
+    entity_id:
+    - binary_sensor.radar_cuisine_passage_salon_presence
+    to: 'on'
+    id: arrivee_film
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.radar_cuisine_zone_cuisine_presence'', ''off'') and is_state(''binary_sensor.radar_cuisine_passage_salon_presence'',
+      ''off'') }}'
+    for: 00:00:02
+    id: depart
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrivee
+      - condition: state
+        entity_id: light.a19_cuisine
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: numeric_state
+          entity_id: sensor.fp2_salon_illuminance
+          below: 20
+        - condition: numeric_state
+          entity_id: sun.sun
+          attribute: elevation
+          below: 3
+      sequence:
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: input_select.mode_salon
+            state:
+            - Film
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_cuisine_niveau_a_l_allumage
+            data:
+              value: 127
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+            data:
+              brightness_pct: 50
+        - conditions:
+          - condition: state
+            entity_id: input_select.mode_salon
+            state:
+            - Full off
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_cuisine_niveau_a_l_allumage
+            data:
+              value: 25
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+            data:
+              brightness_pct: 10
+        - conditions:
+          - condition: time
+            after: 02:00:00
+            before: 06:30:00
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_cuisine_niveau_a_l_allumage
+            data:
+              value: 127
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+            data:
+              brightness_pct: 50
+        default:
+        - action: number.set_value
+          target:
+            entity_id: number.a19_cuisine_niveau_a_l_allumage
+          data:
+            value: 254
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_cuisine
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_cuisine
+          data:
+            brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: arrivee_film
+      - condition: state
+        entity_id: input_select.mode_salon
+        state:
+        - Film
+      - condition: state
+        entity_id: light.a19_cuisine
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: numeric_state
+          entity_id: sensor.fp2_salon_illuminance
+          below: 20
+        - condition: numeric_state
+          entity_id: sun.sun
+          attribute: elevation
+          below: 3
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.a19_cuisine_niveau_a_l_allumage
+        data:
+          value: 127
+      - action: light.turn_on
+        target:
+          entity_id: light.a19_cuisine
+      - action: light.turn_on
+        target:
+          entity_id: light.a19_cuisine
+        data:
+          brightness_pct: 50
+    - conditions:
+      - condition: trigger
+        id: depart
+      - condition: state
+        entity_id: light.a19_cuisine
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.a19_cuisine
+  mode: restart
+- id: salon_lumiere_presence
+  alias: Salon - lumiere de presence
+  description: Eclairage par presence (zones FP2).
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.radar_cuisine_passage_salon_presence
+    - binary_sensor.radar_salon_zone_salon_presence
+    to: 'on'
+    id: arrivee
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.radar_cuisine_passage_salon_presence'', ''off'') and is_state(''binary_sensor.radar_salon_zone_salon_presence'',
+      ''off'') }}'
+    for: 00:00:02
+    id: depart
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrivee
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: input_select.mode_salon
+          state:
+          - Film
+          - Full off
+      - condition: state
+        entity_id: light.h60a6_salon
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: numeric_state
+          entity_id: sensor.fp2_salon_illuminance
+          below: 20
+        - condition: numeric_state
+          entity_id: sun.sun
+          attribute: elevation
+          below: 3
+      sequence:
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: input_select.mode_salon
+            state:
+            - Soirée
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.h60a6_salon_niveau_a_l_allumage
+            data:
+              value: 254
+          - action: light.turn_on
+            target:
+              entity_id: light.h60a6_salon
+          - action: light.turn_on
+            target:
+              entity_id: light.h60a6_salon
+            data:
+              brightness_pct: 100
+        - conditions:
+          - condition: time
+            after: 02:00:00
+            before: 06:30:00
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.h60a6_salon_niveau_a_l_allumage
+            data:
+              value: 127
+          - action: light.turn_on
+            target:
+              entity_id: light.h60a6_salon
+          - action: light.turn_on
+            target:
+              entity_id: light.h60a6_salon
+            data:
+              brightness_pct: 50
+        default:
+        - action: number.set_value
+          target:
+            entity_id: number.h60a6_salon_niveau_a_l_allumage
+          data:
+            value: 254
+        - action: light.turn_on
+          target:
+            entity_id: light.h60a6_salon
+        - action: light.turn_on
+          target:
+            entity_id: light.h60a6_salon
+          data:
+            brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: depart
+      - condition: state
+        entity_id: light.h60a6_salon
+        state: 'on'
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: input_select.mode_salon
+          state:
+          - Film
+          - Full off
+          - Soirée
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.h60a6_salon
+  mode: restart
+- id: salon_mode
+  alias: Salon - mode film / soiree
+  description: Applique le mode du salon et revient a Normal quand le salon est vide.
+  triggers:
+  - trigger: state
+    entity_id: input_select.mode_salon
+    to: Film
+    id: film
+  - trigger: state
+    entity_id: input_select.mode_salon
+    to: Soirée
+    id: soiree
+  - trigger: state
+    entity_id: input_select.mode_salon
+    to: Full off
+    id: full_off
+  - trigger: time_pattern
+    minutes: /5
+    id: controle
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: film
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.h60a6_salon
+    - conditions:
+      - condition: trigger
+        id: soiree
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.h60a6_salon_niveau_a_l_allumage
+        data:
+          value: 254
+      - action: light.turn_on
+        target:
+          entity_id: light.h60a6_salon
+      - action: light.turn_on
+        target:
+          entity_id: light.h60a6_salon
+        data:
+          brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: full_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.h60a6_salon
+      - choose:
+        - conditions:
+          - condition: state
+            entity_id: light.a19_cuisine
+            state: 'on'
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_cuisine_niveau_a_l_allumage
+            data:
+              value: 25
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_cuisine
+            data:
+              brightness_pct: 10
+    - conditions:
+      - condition: trigger
+        id: controle
+      - condition: state
+        entity_id: input_select.mode_salon
+        state:
+        - Film
+        - Soirée
+      - condition: state
+        entity_id:
+        - binary_sensor.radar_cuisine_passage_salon_presence
+        - binary_sensor.radar_salon_zone_salon_presence
+        - binary_sensor.fp2_salon_presence
+        state: 'off'
+        for: 00:30:00
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.mode_salon
+        data:
+          option: Normal
+  mode: queued
+- id: salon_telecommande_canape
+  alias: Salon - telecommandes 4 boutons
+  description: Boutons 1 / 2 / 3 / 4 des telecommandes du canape, du couloir et « libre » -> mode du salon Normal
+    / Film / Soiree / Full off.
+  triggers:
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Canapé
+    value_template: '{{ value_json.action }}'
+    payload: 1_single
+    id: 1_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Canapé
+    value_template: '{{ value_json.action }}'
+    payload: 2_single
+    id: 2_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Canapé
+    value_template: '{{ value_json.action }}'
+    payload: 3_single
+    id: 3_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Canapé
+    value_template: '{{ value_json.action }}'
+    payload: 4_single
+    id: 4_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Couloir
+    value_template: '{{ value_json.action }}'
+    payload: 1_single
+    id: 1_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Couloir
+    value_template: '{{ value_json.action }}'
+    payload: 2_single
+    id: 2_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Couloir
+    value_template: '{{ value_json.action }}'
+    payload: 3_single
+    id: 3_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Couloir
+    value_template: '{{ value_json.action }}'
+    payload: 4_single
+    id: 4_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Libre
+    value_template: '{{ value_json.action }}'
+    payload: 1_single
+    id: 1_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Libre
+    value_template: '{{ value_json.action }}'
+    payload: 2_single
+    id: 2_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Libre
+    value_template: '{{ value_json.action }}'
+    payload: 3_single
+    id: 3_single
+  - trigger: mqtt
+    topic: zigbee2mqtt/Interrupteur 4 Boutons - Libre
+    value_template: '{{ value_json.action }}'
+    payload: 4_single
+    id: 4_single
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: 1_single
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.mode_salon
+        data:
+          option: Normal
+    - conditions:
+      - condition: trigger
+        id: 2_single
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.mode_salon
+        data:
+          option: Film
+    - conditions:
+      - condition: trigger
+        id: 3_single
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.mode_salon
+        data:
+          option: Soirée
+    - conditions:
+      - condition: trigger
+        id: 4_single
+      sequence:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.mode_salon
+        data:
+          option: Full off
+  mode: queued
+- id: sdb_lumiere_presence
+  alias: Salle de bain - lumiere de presence
+  description: Eclairage par presence (zones FP2).
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.presence_salle_de_bain_presence
+    to: 'on'
+    id: arrivee
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.presence_salle_de_bain_presence'', ''off'') }}'
+    for: 00:00:00
+    id: depart
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.presence_salle_de_bain_presence'', ''off'') }}'
+    for: 00:00:30
+    id: depart_long
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrivee
+      - condition: state
+        entity_id: light.a19_salle_de_bain
+        state: 'off'
+      sequence:
+      - choose:
+        - conditions:
+          - condition: time
+            after: 02:00:00
+            before: 06:30:00
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_salle_de_bain_niveau_a_l_allumage
+            data:
+              value: 127
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_salle_de_bain
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_salle_de_bain
+            data:
+              brightness_pct: 50
+        default:
+        - action: number.set_value
+          target:
+            entity_id: number.a19_salle_de_bain_niveau_a_l_allumage
+          data:
+            value: 254
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_salle_de_bain
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_salle_de_bain
+          data:
+            brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: depart
+      - condition: state
+        entity_id: light.a19_salle_de_bain
+        state: 'on'
+      - condition: state
+        entity_id: input_boolean.douche_salle_de_bain
+        state: 'off'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.a19_salle_de_bain
+    - conditions:
+      - condition: trigger
+        id: depart_long
+      - condition: state
+        entity_id: input_boolean.douche_salle_de_bain
+        state: 'on'
+      - condition: state
+        entity_id: light.a19_salle_de_bain
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.a19_salle_de_bain
+  mode: restart
+- id: sdb_mode_douche
+  alias: Salle de bain - mode douche
+  description: Passe en mode douche quand la presence est au-dela de 1,56 m (la baignoire), en sort en deca ou quand
+    la lumiere s'eteint.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.presence_salle_de_bain_distance
+    above: 156
+    for: 00:00:15
+    id: loin
+  - trigger: numeric_state
+    entity_id: sensor.presence_salle_de_bain_distance
+    above: 0
+    below: 156
+    for: 00:00:03
+    id: pres
+  - trigger: state
+    entity_id: light.a19_salle_de_bain
+    to: 'off'
+    id: eteinte
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: loin
+      - condition: state
+        entity_id: binary_sensor.presence_salle_de_bain_presence
+        state: 'on'
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.douche_salle_de_bain
+    - conditions:
+      - condition: trigger
+        id: pres
+      - condition: state
+        entity_id: binary_sensor.presence_salle_de_bain_presence
+        state: 'on'
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.douche_salle_de_bain
+    - conditions:
+      - condition: trigger
+        id: eteinte
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.douche_salle_de_bain
+  mode: queued
+- id: wc_lumiere_presence
+  alias: WC - lumiere de presence
+  description: Eclairage par presence (zones FP2).
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.radar_wc_presence
+    to: 'on'
+    id: arrivee
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.radar_wc_presence'', ''off'') }}'
+    for: 00:00:00
+    id: depart
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrivee
+      - condition: state
+        entity_id: light.a19_wc
+        state: 'off'
+      sequence:
+      - choose:
+        - conditions:
+          - condition: time
+            after: 02:00:00
+            before: 06:30:00
+          sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.a19_wc_niveau_a_l_allumage
+            data:
+              value: 127
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_wc
+          - action: light.turn_on
+            target:
+              entity_id: light.a19_wc
+            data:
+              brightness_pct: 50
+        default:
+        - action: number.set_value
+          target:
+            entity_id: number.a19_wc_niveau_a_l_allumage
+          data:
+            value: 254
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_wc
+        - action: light.turn_on
+          target:
+            entity_id: light.a19_wc
+          data:
+            brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: depart
+      - condition: state
+        entity_id: light.a19_wc
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.a19_wc
+  mode: restart
+- id: couloir_lumiere_presence
+  alias: Couloir - lumiere de presence
+  description: Eclairage par presence (zones FP2).
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.radar_couloir_presence
+    to: 'on'
+    id: arrivee
+  - trigger: template
+    value_template: '{{ is_state(''binary_sensor.radar_couloir_presence'', ''off'') }}'
+    for: 00:00:00
+    id: depart
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: arrivee
+      - condition: state
+        entity_id: light.plafonnier_couloir
+        state: 'off'
+      - condition: or
+        conditions:
+        - condition: numeric_state
+          entity_id: sensor.fp2_salon_illuminance
+          below: 20
+        - condition: numeric_state
+          entity_id: sun.sun
+          attribute: elevation
+          below: 3
+      sequence:
+      - choose:
+        - conditions:
+          - condition: time
+            after: 02:00:00
+            before: 06:30:00
+          sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.plafonnier_couloir
+          - action: light.turn_on
+            target:
+              entity_id: light.plafonnier_couloir
+            data:
+              brightness_pct: 50
+        default:
+        - action: light.turn_on
+          target:
+            entity_id: light.plafonnier_couloir
+        - action: light.turn_on
+          target:
+            entity_id: light.plafonnier_couloir
+          data:
+            brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: depart
+      - condition: state
+        entity_id: light.plafonnier_couloir
+        state: 'on'
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.plafonnier_couloir
+  mode: restart

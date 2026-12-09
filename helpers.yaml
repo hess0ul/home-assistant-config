@@ -1,0 +1,14 @@
+# Entrees (helpers) utilisees par les automatisations ; creees dans l'interface, transcrites en YAML.
+input_boolean:
+  douche_salle_de_bain:
+    name: Douche salle de bain
+    icon: mdi:shower-head
+input_select:
+  mode_salon:
+    name: Mode salon
+    icon: mdi:sofa
+    options:
+    - Normal
+    - Film
+    - Soirée
+    - Full off

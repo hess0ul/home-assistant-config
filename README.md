@@ -1,36 +1,116 @@
-# Home Assistant config
+<div align="center">
+
+# 🏡 My Home Assistant configuration
+
+**The floor plan of the flat and the lights that follow people.**
+
+![Home Assistant](https://img.shields.io/badge/Home_Assistant-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)
+![ESPHome](https://img.shields.io/badge/ESPHome-000000?style=for-the-badge&logo=esphome&logoColor=white)
+![YAML](https://img.shields.io/badge/YAML-CB171E?style=for-the-badge&logo=yaml&logoColor=white)
 
 **English** · [Français](README.fr.md)
 
-The Home Assistant side of [home](https://github.com/hess0ul/home): the floor-plan card with people and lights, the automations of each room, the party mode. The sensors come from the other repositories; the rules live here.
+</div>
 
-> **Status: planned.** No config published yet: this page holds what it will do and the rules already decided.
+The Home Assistant side of my setup: a card that draws the flat with the people detected in it, and the automations that turn the lights on and off. You will find here the files as they run at home, to adapt to your own place.
 
-## What it will hold
+**Looking for the sensors?** They are in the other repositories, listed [at the bottom](#-the-whole-project).
 
-- **Floor-plan card:** the flat plan with the people detected (X / Y of the LD2450 and FP2 targets) and the lights that are on.
-- **Areas:** one Home Assistant area per room, as tinted on the plan of [home](https://github.com/hess0ul/home).
-- **Room automations:** lights on as soon as someone is there, off a set time after the room empties.
-- **Bedroom night rule:** between 20:00 and 08:00, someone in bed and alone in the room means lights off, with no delay ([bed-occupancy-sensor](https://github.com/hess0ul/bed-occupancy-sensor)). Entries and exits at the door counted, for the desk at the back of the room.
-- **Party mode:** evenings with 8 to 12 people, mostly in the living room: everything on in the living room.
-- **The sofa as a third bedroom** when someone sleeps on it.
+## 📂 What is here
 
-## Inputs
+| File | What it is |
+|---|---|
+| [`automations/automations.yaml`](automations/automations.yaml) | the 8 light automations |
+| [`helpers.yaml`](helpers.yaml) | the two helpers they use: living room mode, shower mode |
+| [`dashboard/plan-card.yaml`](dashboard/plan-card.yaml) | the configuration of the floor plan card |
+| [`www/maison-plan-card.js`](www/maison-plan-card.js) | the code of the floor plan card |
+| [`dashboard/fp2-cards.yaml`](dashboard/fp2-cards.yaml) | the tuning cards of the two Aqara FP2 |
+| [`recorder.yaml`](recorder.yaml) | the radar readings kept out of the history |
 
-| Source | Gives | Repository |
-|---|---|---|
-| LD2410C / LD2450 radars on ESPHome | presence, distance, X / Y of up to 3 targets | [mmwave-presence-enclosures](https://github.com/hess0ul/mmwave-presence-enclosures) |
-| Aqara FP2 on ESPHome | zones, X / Y of up to 5 targets | [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome) |
-| Bed load cells | 0, 1 or 2 people in bed | [bed-occupancy-sensor](https://github.com/hess0ul/bed-occupancy-sensor) |
-| Existing Zigbee / Thread sensors | | |
+Names of people and bedrooms are replaced by `habitant_1`, `chambre_1`, and so on. Names and comments in the files are in French.
 
-## No secrets here
+## 💡 The automations
 
-`secrets.yaml`, `.storage/`, the databases, the logs and the backups are in `.gitignore`. Anything sensitive goes through `!secret`, and `secrets.yaml` is never committed.
+| Automation | What it does |
+|---|---|
+| Kitchen, presence light | Turns the kitchen on when someone is in its zone, if it is dark, and off 2 s after they leave. |
+| Living room, presence light | Same for the living room, except in Film or Full off mode. |
+| Living room, mode | Applies the chosen mode (Normal, Film, Party, Full off) and goes back to Normal when the living room is empty. |
+| Living room, remotes | The four buttons of three Zigbee remotes pick the living room mode. |
+| Bathroom, presence light | Turns on and off with the radar of the room. |
+| Bathroom, shower mode | When the person is at the far end of the room, in the bathtub, the light waits 30 s instead of going off at once. |
+| WC, presence light | Turns on and off with the radar of the room. |
+| Hallway, presence light | Turns the hallway on when someone walks through, only if it is dark. |
 
-## To do
+Two rules apply everywhere: at night, from 2:00 to 6:30, lights come on at 50 %; and no automation changes the colour.
 
-- [ ] Floor-plan card.
-- [ ] Areas and room automations.
-- [ ] Bedroom night rule and door counting.
-- [ ] Party mode.
+## 🚀 Where to start
+
+1. **Copy** `www/maison-plan-card.js` into the `www/` folder of your Home Assistant, then declare it as a dashboard resource.
+2. **Draw your plan** in `dashboard/plan-card.yaml`: each room is a list of points, in metres.
+3. **Create the two helpers** of `helpers.yaml`.
+4. **Take the automations** one by one, replacing my entities with yours.
+
+## 📍 Where the project stands
+
+| | Status |
+|---|---|
+| Floor plan card with people shown live | ✅ in use |
+| Lights of the kitchen, living room, hallway, WC, bathroom | ✅ in use |
+| Living room modes and remotes | ✅ in use |
+| Bedrooms | to come, the sensors are not installed |
+| Bedroom night rule (someone in bed = light off) | to come |
+
+## ⚠️ Known limits
+
+- **The Zigbee ceiling light of the hallway drops off the network** several times a day. It then stays on although the switch-off command was sent. The cause is not found: the signal is good and it is the only bulb affected. Leads: pair it again, then replace it with another model.
+- **A bulb cut at the wall switch no longer exists** for Home Assistant. The switches have to stay on, or be replaced by connected ones.
+- **The WC and the bathroom get mixed up.** Their radars see through the partition: someone in the WC turns the bathroom on. No setting fixes it; a sensor will have to move, or the radar will have to change. Details are in the [field notes of the enclosures](https://github.com/hess0ul/mmwave-presence-enclosures/blob/main/docs/en/field-notes.md).
+- **The shower mode relies on a distance.** If the range of the radar is reduced, it no longer triggers and the light flickers in the shower.
+- **The files are tied to my flat.** Entities, rooms and dimensions are mine: nothing works without adapting it.
+- **The automations are generated by a script** that is not published. The YAML can still be read and edited by hand.
+
+## ❓ FAQ
+
+<details>
+<summary><b>Why a delay of only 2 seconds?</b></summary>
+
+Because the radars see a person who does not move. No need to wait several minutes "just in case" as with a motion detector.
+</details>
+
+<details>
+<summary><b>Does the floor plan card work with other sensors?</b></summary>
+
+Yes, with any sensor that gives an X/Y position (Aqara FP2, LD2450) or a distance (LD2410). The options are described at the top of `maison-plan-card.js`.
+</details>
+
+## 🔬 Going further
+
+<details>
+<summary><b>Turning on straight at the right level</b></summary>
+
+Before each `light.turn_on`, Home Assistant writes into the bulb the level it must start at. Without that, it started from its last level: a flash at 100 % before going down to 50 % at night.
+</details>
+
+<details>
+<summary><b>What is kept out of the history</b></summary>
+
+Target positions and per-gate energies change several times a second. `recorder.yaml` excludes them: presence and the main distance are enough to understand what happened.
+</details>
+
+<details>
+<summary><b>No secrets here</b></summary>
+
+`secrets.yaml`, `.storage/`, databases and backups are in `.gitignore`. No address, no name, no password in the files.
+</details>
+
+## 🧩 The whole project
+
+This repository is part of a set described in **[home](https://github.com/hess0ul/home)**:
+
+- [mmwave-presence-enclosures](https://github.com/hess0ul/mmwave-presence-enclosures): the printed sensors (WC, bathroom, hallway, bedrooms);
+- [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome): the two Aqara FP2 of the living room and the kitchen.
+
+## 📄 Licence
+
+[MIT](LICENSE). Feedback and issues are welcome.
