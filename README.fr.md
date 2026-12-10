@@ -26,6 +26,7 @@ La partie Home Assistant de mon installation : une carte qui dessine l'apparteme
 | [`www/maison-plan-card.js`](www/maison-plan-card.js) | le code de la carte du plan |
 | [`dashboard/fp2-cards.yaml`](dashboard/fp2-cards.yaml) | les cartes de réglage des deux Aqara FP2 |
 | [`recorder.yaml`](recorder.yaml) | les mesures des radars à ne pas garder dans l'historique |
+| [`generators/`](generators/README.fr.md) | les scripts qui construisent les automatisations et le tableau de bord, et celui qui les envoie à Home Assistant |
 
 Les noms de personnes et de chambres sont remplacés par `habitant_1`, `chambre_1`, etc.
 
@@ -63,12 +64,11 @@ Deux règles valent partout : la nuit, de 2 h à 6 h 30, les lumières s'allumen
 
 ## ⚠️ Limites connues
 
-- **Le plafonnier Zigbee du couloir décroche du réseau** plusieurs fois par jour. Il reste alors allumé alors que l'ordre d'extinction est bien parti. La cause n'est pas trouvée : le signal est bon et c'est la seule ampoule touchée. Pistes : la réappairer, puis la remplacer par un autre modèle.
 - **Une ampoule coupée à l'interrupteur mural n'existe plus** pour Home Assistant. Il faut laisser les interrupteurs allumés, ou les remplacer par des modèles connectés.
 - **Le WC et la salle de bain se confondent.** Leurs radars voient à travers la cloison : quelqu'un dans le WC allume la salle de bain. Aucun réglage ne le corrige ; il faudra déplacer un capteur ou changer de radar. Le détail est dans le [retour d'expérience des boîtiers](https://github.com/hess0ul/mmwave-presence-enclosures/blob/main/docs/fr/field-notes.md).
 - **Le mode douche repose sur une distance.** Si la portée du radar est réduite, il ne se déclenche plus et la lumière clignote sous la douche.
 - **Les fichiers sont liés à mon logement.** Les entités, les pièces et les cotes sont les miennes : rien ne marche sans adaptation.
-- **Les automatisations sont générées par un script** qui n'est pas publié. Le YAML se lit et se modifie quand même à la main.
+- **Les automatisations sont générées par un script.** Il est dans [`generators/`](generators/README.fr.md) : modifie-le plutôt que le YAML, sinon ton changement est écrasé au prochain déploiement.
 
 ## ❓ FAQ
 
@@ -98,18 +98,12 @@ Avant chaque `light.turn_on`, Home Assistant écrit dans l'ampoule le niveau auq
 Les positions des cibles et les énergies par tranche changent plusieurs fois par seconde. `recorder.yaml` les exclut : la présence et la distance principale suffisent pour comprendre ce qui s'est passé.
 </details>
 
-<details>
-<summary><b>Pas de secrets ici</b></summary>
-
-`secrets.yaml`, `.storage/`, les bases de données et les sauvegardes sont dans `.gitignore`. Aucune adresse, aucun nom, aucun mot de passe dans les fichiers.
-</details>
-
 ## 🧩 Le projet complet
 
-Ce dépôt fait partie d'un ensemble décrit dans **[home](https://github.com/hess0ul/home)** :
+Ce dépôt fait partie d'un ensemble décrit dans **[home](https://github.com/hess0ul/home/blob/main/README.fr.md)** :
 
-- [mmwave-presence-enclosures](https://github.com/hess0ul/mmwave-presence-enclosures) : les capteurs imprimés (WC, salle de bain, couloir, chambres) ;
-- [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome) : les deux Aqara FP2 du salon et de la cuisine.
+- [mmwave-presence-enclosures](https://github.com/hess0ul/mmwave-presence-enclosures/blob/main/README.fr.md) : les capteurs imprimés (WC, salle de bain, couloir, chambres) ;
+- [aqara-fp2-esphome](https://github.com/hess0ul/aqara-fp2-esphome/blob/main/README.fr.md) : les deux Aqara FP2 du salon et de la cuisine.
 
 ## 📄 Licence
 
